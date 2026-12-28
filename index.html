@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="pt-AO">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Angola Shield VPN</title>
+    <style>
+        :root {
+            --bg-dark: #0f172a;
+            --card-bg: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent-red: #ce1126; /* Vermelho Angola */
+            --accent-yellow: #f9d616; /* Amarelo Angola */
+            --connected-green: #10b981;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            user-select: none;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            justify-content: space-between;
+            padding: 20px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 10px;
+        }
+
+        .logo {
+            font-size: 1.2rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .logo span {
+            color: var(--accent-yellow);
+        }
+
+        .protocol-badge {
+            background: var(--card-bg);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            color: var(--accent-yellow);
+            border: 1px solid rgba(249, 214, 22, 0.3);
+        }
+
+        .main-control {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            my: auto;
+        }
+
+        .status-text {
+            font-size: 1rem;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+        }
+
+        .timer {
+            font-size: 2rem;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            margin-bottom: 30px;
+            color: var(--text-main);
+        }
+
+        .power-btn-wrapper {
+            position: relative;
+            width: 170px;
+            height: 170px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .pulse-ring {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 2px solid var(--accent-red);
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+
+        .connected .pulse-ring {
+            border-color: var(--connected-green);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(0.95); opacity: 0.7; }
+            70% { transform: scale(1.25); opacity: 0; }
+            100% { transform: scale(0.95); opacity: 0; }
+        }
+
+        .power-btn {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            background: var(--card-bg);
+            border: 4px solid var(--accent-red);
+            color: var(--text-main);
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+            transition: all 0.3s ease;
+            z-index: 2;
+        }
+
+        .power-btn:active {
+            transform: scale(0.95);
+        }
+
+        .connected .power-btn {
+            border-color: var(--connected-green);
+            box-shadow: 0 0 30px rgba(16, 185, 129, 0.3);
+        }
+
+        .power-icon {
+            width: 36px;
+            height: 36px;
+            fill: currentColor;
+        }
+
+        .ip-box {
+            margin-top: 25px;
+            background: rgba(30, 41, 59, 0.6);
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .ip-box strong {
+            color: var(--text-main);
+        }
+
+        .bottom-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            padding: 15px;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .stat-value {
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+
+        .server-selector {
+            background: var(--card-bg);
+            padding: 15px;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .server-selector label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        select {
+            background: var(--bg-dark);
+            color: var(--text-main);
+            border: 1px solid #334155;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            outline: none;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">AO<span>SHIELD</span></div>
+        <div class="protocol-badge">WireGuard • AES-256</div>
+    </header>
+
+    <div class="main-control" id="controlContainer">
+        <div class="status-text" id="statusText">Desconectado</div>
+        <div class="timer" id="timer">00:00:00</div>
+
+        <div class="power-btn-wrapper">
+            <div class="pulse-ring"></div>
+            <button class="power-btn" id="connectBtn" onclick="toggleVPN()">
+                <svg class="power-icon" viewBox="0 0 24 24">
+                    <path d="M13 3h-2v10h2V3zm4.83 2.17l-1.42 1.42C17.99 7.86 19 9.81 19 12c0 3.87-3.13 7-7 7s-7-3.13-7-7c0-2.19 1.01-4.14 2.58-5.42L6.17 5.17C4.23 6.82 3 9.26 3 12c0 4.97 4.03 9 9 9s9-4.03 9-9c0-2.74-1.23-5.18-3.17-6.83z"/>
+                </svg>
+                <span id="btnLabel">CONECTAR</span>
+            </button>
+        </div>
+
+        <div class="ip-box">
+            IP Atual: <strong id="ipDisplay">105.168.xx.xx (Angola)</strong>
+        </div>
+    </div>
+
+    <div class="bottom-panel">
+        <div class="stats-grid">
+            <div class="stat-card">
+                <span class="stat-label">↓ DOWNLOAD</span>
+                <span class="stat-value" id="downSpeed">0.0 KB/s</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">↑ UPLOAD</span>
+                <span class="stat-value" id="upSpeed">0.0 KB/s</span>
+            </div>
+        </div>
+
+        <div class="server-selector">
+            <label for="serverSelect">Rota / Servidor Otimizado</label>
+            <select id="serverSelect" onchange="changeServer()">
+                <option value="102.214.12.88">🇦🇴 Luanda - Rota Local Direta (Baixa Latência)</option>
+                <option value="185.102.44.19">🇵🇹 Lisboa - Cabo SACS/WACS (Rápido)</option>
+                <option value="196.25.1.200">🇿🇦 Joanesburgo - África do Sul</option>
+                <option value="172.64.155.10">🇺🇸 Miami - Cabo SACS Direto</option>
+            </select>
+        </div>
+    </div>
+
+    <script>
+        let isConnected = false;
+        let isConnecting = false;
+        let seconds = 0;
+        let timerInterval = null;
+        let speedInterval = null;
+
+        const container = document.getElementById('controlContainer');
+        const statusText = document.getElementById('statusText');
+        const btnLabel = document.getElementById('btnLabel');
+        const timerDisplay = document.getElementById('timer');
+        const ipDisplay = document.getElementById('ipDisplay');
+        const downSpeed = document.getElementById('downSpeed');
+        const upSpeed = document.getElementById('upSpeed');
+        const serverSelect = document.getElementById('serverSelect');
+
+        function toggleVPN() {
+            if (isConnecting) return;
+
+            if (!isConnected) {
+                startConnection();
+            } else {
+                disconnect();
+            }
+        }
+
+        function startConnection() {
+            isConnecting = true;
+            statusText.innerText = "A estabelecer túnel seguro...";
+            statusText.style.color = "#f9d616";
+            btnLabel.innerText = "AGUARDE";
+            serverSelect.disabled = true;
+
+            // Simula o handshake de criptografia
+            setTimeout(() => {
+                isConnecting = false;
+                isConnected = true;
+                container.classList.add('connected');
+                statusText.innerText = "Protegido • Túnel Ativo";
+                statusText.style.color = "#10b981";
+                btnLabel.innerText = "DESLIGAR";
+                ipDisplay.innerText = serverSelect.value + " (Criptografado)";
+
+                // Inicia o cronómetro
+                timerInterval = setInterval(updateTimer, 1000);
+                // Inicia a telemetria de rede
+                speedInterval = setInterval(updateSpeed, 1500);
+
+                // Ponte nativa caso seja empacotado num APK Android (WebView)
+                if (window.AndroidVPN && typeof window.AndroidVPN.connect === 'function') {
+                    window.AndroidVPN.connect(serverSelect.value);
+                }
+            }, 1500);
+        }
+
+        function disconnect() {
+            isConnected = false;
+            container.classList.remove('connected');
+            statusText.innerText = "Desconectado";
+            statusText.style.color = "#94a3b8";
+            btnLabel.innerText = "CONECTAR";
+            serverSelect.disabled = false;
+            ipDisplay.innerText = "105.168.xx.xx (Angola)";
+
+            clearInterval(timerInterval);
+            clearInterval(speedInterval);
+            seconds = 0;
+            timerDisplay.innerText = "00:00:00";
+            downSpeed.innerText = "0.0 KB/s";
+            upSpeed.innerText = "0.0 KB/s";
+
+            if (window.AndroidVPN && typeof window.AndroidVPN.disconnect === 'function') {
+                window.AndroidVPN.disconnect();
+            }
+        }
+
+        function updateTimer() {
+            seconds++;
+            const hrs = String(Math.floor(seconds / 3600)).padStart(2, '0');
+            const mins = String(Math.floor((seconds % 3600) / 60)).padStart(2, '0');
+            const secs = String(seconds % 60).padStart(2, '0');
+            timerDisplay.innerText = `${hrs}:${mins}:${secs}`;
+        }
+
+        function updateSpeed() {
+            const down = (Math.random() * 4.5 + 0.5).toFixed(1);
+            const up = (Math.random() * 1.8 + 0.2).toFixed(1);
+            downSpeed.innerText = `${down} MB/s`;
+            upSpeed.innerText = `${up} MB/s`;
+        }
+
+        function changeServer() {
+            if (isConnected) {
+                disconnect();
+                setTimeout(startConnection, 300);
+            }
+        }
+    </script>
+</body>
+</html>
+
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Snake</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="canvas"></canvas>
+  <script src="render.js"></script><!-- defines canvas, ctx, draw() -->
+  <script src="input.js"></script><!-- attaches keyboard + touch listeners -->
+  <script src="game.js"></script> <!-- state, loop, boot -->
+
+</body>
+</html>
